@@ -6,19 +6,45 @@ import type { ActId } from '../../types/funnel';
 interface FilmStripProgressProps {
   currentAct: ActId;
   stepIndex: number;
+  maxReachedIndex: number;
   totalSteps: number;
   paperTheme?: boolean;
+  onLogoClick?: () => void;
+  onSwipeStep?: (direction: 'prev' | 'next') => void;
 }
 
 export const FilmStripProgress: React.FC<FilmStripProgressProps> = ({
   currentAct,
   stepIndex,
+  maxReachedIndex,
   totalSteps,
   paperTheme = false,
+  onLogoClick,
+  onSwipeStep,
 }) => {
   const prefersReducedMotion = useReducedMotion();
+  const pointerStartX = React.useRef<number | null>(null);
   const currentActLabel = ACTS_META[currentAct].label;
   const percent = totalSteps > 1 ? Math.round(((stepIndex + 1) / totalSteps) * 100) : 0;
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    pointerStartX.current = e.clientX;
+  };
+
+  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (pointerStartX.current === null || !onSwipeStep) return;
+    const deltaX = e.clientX - pointerStartX.current;
+    pointerStartX.current = null;
+
+    if (Math.abs(deltaX) < 36) return;
+    if (deltaX > 0 && stepIndex > 0) {
+      // Swipe right -> go back to previous filled section
+      onSwipeStep('prev');
+    } else if (deltaX < 0 && stepIndex < maxReachedIndex) {
+      // Swipe left -> go forward only up to furthest unlocked section
+      onSwipeStep('next');
+    }
+  };
 
   // Advance sprocket perforations continuously in one direction without wrapping back
   const sprocketShift = -(stepIndex * 48);
@@ -46,11 +72,16 @@ export const FilmStripProgress: React.FC<FilmStripProgressProps> = ({
 
   return (
     <div
-      className={`w-full overflow-hidden border-b transition-colors duration-300 ${paperTheme
+      onPointerDown={handlePointerDown}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={() => {
+        pointerStartX.current = null;
+      }}
+      className={`w-full select-none overflow-hidden border-b transition-colors duration-300 touch-pan-y cursor-grab active:cursor-grabbing ${paperTheme
         ? 'border-cinema-black/25 bg-[#EAE4D8] text-cinema-black'
         : 'border-cinema-gold/25 bg-[#121215] text-cinema-white'
         }`}
-      aria-label="Assessment header and progress"
+      aria-label="Assessment header and progress (swipe left or right to navigate visited steps)"
     >
       {/* Top 35mm film sprocket rail spanning full width */}
       {sprocketTrack}
@@ -78,7 +109,12 @@ export const FilmStripProgress: React.FC<FilmStripProgressProps> = ({
           {/* Left: Font logo, Current Act, and Progress Bar */}
           <div className="flex min-w-0 flex-1 flex-col justify-center gap-2 py-3">
             <div>
-              <span className="block font-display text-2xl font-bold leading-none tracking-wide sm:text-[26px]">
+              <button
+                type="button"
+                onClick={onLogoClick}
+                aria-label="Return to welcome screen"
+                className="block text-left font-display text-2xl font-bold leading-none tracking-wide transition-opacity hover:opacity-85 sm:text-[26px]"
+              >
                 Filmy{' '}
                 <span
                   className={
@@ -89,7 +125,7 @@ export const FilmStripProgress: React.FC<FilmStripProgressProps> = ({
                 >
                   Kaptains
                 </span>
-              </span>
+              </button>
               <span
                 className={`mt-1.5 inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] ${paperTheme ? 'text-cinema-black' : 'text-cinema-gold'
                   }`}

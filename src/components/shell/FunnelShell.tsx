@@ -6,11 +6,14 @@ import { FilmStripProgress } from './FilmStripProgress';
 interface FunnelShellProps {
   currentAct: ActId;
   stepIndex: number;
+  maxReachedIndex: number;
   totalSteps: number;
   stepKey: string;
   paperTheme?: boolean;
   canGoBack: boolean;
   onBack: () => void;
+  onLogoClick?: () => void;
+  onSwipeStep?: (direction: 'prev' | 'next') => void;
   primaryCtaLabel?: string;
   onPrimaryCta?: () => void;
   primaryDisabled?: boolean;
@@ -23,11 +26,14 @@ interface FunnelShellProps {
 export const FunnelShell: React.FC<FunnelShellProps> = ({
   currentAct,
   stepIndex,
+  maxReachedIndex,
   totalSteps,
   stepKey,
   paperTheme = false,
   canGoBack,
   onBack,
+  onLogoClick,
+  onSwipeStep,
   primaryCtaLabel,
   onPrimaryCta,
   primaryDisabled = false,
@@ -50,8 +56,11 @@ export const FunnelShell: React.FC<FunnelShellProps> = ({
         <FilmStripProgress
           currentAct={currentAct}
           stepIndex={stepIndex}
+          maxReachedIndex={maxReachedIndex}
           totalSteps={totalSteps}
           paperTheme={paperTheme}
+          onLogoClick={onLogoClick}
+          onSwipeStep={onSwipeStep}
         />
       </header>
 

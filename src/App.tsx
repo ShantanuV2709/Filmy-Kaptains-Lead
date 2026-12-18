@@ -61,6 +61,7 @@ export const App: React.FC = () => {
 
   const [applicationId, setApplicationId] = useState<string>(() => generateUuid());
   const [currentStepId, setCurrentStepId] = useState<ScreenId>('S01');
+  const [maxReachedIndex, setMaxReachedIndex] = useState<number>(0);
   const [answers, setAnswers] = useState<AssessmentAnswers>({});
   const [contact, setContact] = useState<Partial<ContactDetails>>({
     country_code: '+91',
@@ -198,9 +199,9 @@ export const App: React.FC = () => {
     });
 
     if (!res.ok) {
-      // On static-only hosts (e.g. GitHub Pages) where /api/* is 404, return a UI preview result
-      // without exposing any server-side scoring weights or thresholds.
-      if (res.status === 404) {
+      // On static-only hosts (e.g. GitHub Pages return 404 or 405 on POST /api/*),
+      // return a UI preview result without exposing server-side scoring weights.
+      if (res.status === 404 || res.status === 405) {
         const previewTemplate =
           nextAnswers.schedule_fit === 'Not compatible' ||
           (prog.requiresMumbaiBootcamp && nextAnswers.bootcamp_availability === 'Online only')
@@ -238,8 +239,10 @@ export const App: React.FC = () => {
   const goNext = () => {
     setValidationError(null);
     setApiError(null);
-    const next = activeSteps[currentIndex + 1];
+    const nextIdx = currentIndex + 1;
+    const next = activeSteps[nextIdx];
     if (next) {
+      setMaxReachedIndex((prev) => Math.max(prev, nextIdx));
       setCurrentStepId(next.id);
       document.getElementById('fk-main-scroll')?.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -253,6 +256,22 @@ export const App: React.FC = () => {
     if (prev) {
       setCurrentStepId(prev.id);
       document.getElementById('fk-main-scroll')?.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const goHome = () => {
+    setValidationError(null);
+    setContactErrors({});
+    setApiError(null);
+    setCurrentStepId('S01');
+    document.getElementById('fk-main-scroll')?.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleSwipeStep = (direction: 'prev' | 'next') => {
+    if (direction === 'prev') {
+      goBack();
+    } else if (currentIndex < maxReachedIndex) {
+      goNext();
     }
   };
 
@@ -401,11 +420,14 @@ export const App: React.FC = () => {
     <FunnelShell
       currentAct={currentStep.act}
       stepIndex={currentIndex}
+      maxReachedIndex={Math.max(maxReachedIndex, currentIndex)}
       totalSteps={activeSteps.length}
       stepKey={currentStep.id}
       paperTheme={isPaperTheme}
       canGoBack={currentIndex > 0}
       onBack={goBack}
+      onLogoClick={goHome}
+      onSwipeStep={handleSwipeStep}
       primaryCtaLabel={currentStep.ctaLabel}
       onPrimaryCta={handlePrimaryCta}
       primaryLoading={isSubmitting}

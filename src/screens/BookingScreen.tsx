@@ -63,7 +63,7 @@ export const BookingScreen: React.FC<BookingScreenProps> = ({
       });
 
       if (!res.ok) {
-        if (res.status === 404) {
+        if (res.status === 404 || res.status === 405) {
           const previewBookingId = `PREVIEW-${applicationId.slice(0, 6).toUpperCase()}`;
           setBookingId(previewBookingId);
           setConfirmedSlot(selectedSlot);
