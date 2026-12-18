@@ -198,6 +198,35 @@ export const App: React.FC = () => {
     });
 
     if (!res.ok) {
+      // On static-only hosts (e.g. GitHub Pages) where /api/* is 404, return a UI preview result
+      // without exposing any server-side scoring weights or thresholds.
+      if (res.status === 404) {
+        const previewTemplate =
+          nextAnswers.schedule_fit === 'Not compatible' ||
+          (prog.requiresMumbaiBootcamp && nextAnswers.bootcamp_availability === 'Online only')
+            ? 'alternative'
+            : nextAnswers.financial_readiness === 'Free learning only'
+            ? 'C_free_learning'
+            : nextAnswers.financial_readiness === 'Interested but not financially ready'
+            ? 'B_warm_nurture'
+            : 'A_hot';
+
+        return {
+          application_id: applicationId,
+          result_template: previewTemplate,
+          recommended_programme: resolveSelectedProgramme(nextAnswers).recommended,
+          selected_programme: prog.id,
+          show_counselling_cta: previewTemplate === 'A_hot' || previewTemplate === 'B_warm_nurture',
+          show_updates_cta: previewTemplate === 'B_warm_nurture',
+          show_free_lessons_cta: previewTemplate === 'C_free_learning',
+          show_guidance_cta: previewTemplate === 'alternative',
+          encourage_family_attend:
+            nextAnswers.decision_maker === 'Parents / family' ||
+            nextAnswers.decision_maker === 'Joint decision',
+          resume_url: buildResumeUrl(applicationId),
+        };
+      }
+
       const errBody = (await res.json().catch(() => ({}))) as { error?: string };
       throw new Error(errBody.error ?? 'Failed to save assessment');
     }

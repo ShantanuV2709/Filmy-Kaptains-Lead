@@ -72,5 +72,6 @@ function localApiPlugin(): Plugin {
 }
 
 export default defineConfig({
+  base: process.env.GITHUB_PAGES === 'true' ? '/Filmy-Kaptains-Lead/' : '/',
   plugins: [react(), localApiPlugin()],
 });
