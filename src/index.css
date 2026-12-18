@@ -1,0 +1,140 @@
+@import './styles/tokens.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    background-color: var(--color-cinema-black);
+    color: var(--color-warm-white);
+    font-family: var(--font-sans);
+    color-scheme: dark;
+    overflow-x: clip;
+    max-width: 100%;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .paper-theme {
+    color-scheme: light;
+  }
+
+  /* Keep browser autofill dark with warm-white text in dark mode */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  textarea:-webkit-autofill,
+  select:-webkit-autofill {
+    -webkit-text-fill-color: #F5F2EC;
+    -webkit-box-shadow: 0 0 0px 1000px #1F1F23 inset;
+    transition: background-color 5000s ease-in-out 0s;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-cinema-gold);
+    outline-offset: 3px;
+  }
+}
+
+.paper-theme :focus-visible {
+  outline-color: var(--color-cinema-black);
+}
+
+/* Subtle film grain texture without heavy assets */
+.film-grain::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.035;
+  background-image: radial-gradient(rgba(245, 242, 236, 0.6) 0.5px, transparent 0.5px);
+  background-size: 3px 3px;
+}
+
+/* Film-strip sprocket perforations */
+.film-sprockets {
+  background-image: repeating-linear-gradient(
+    to right,
+    transparent 0px,
+    transparent 6px,
+    rgba(232, 187, 101, 0.28) 6px,
+    rgba(232, 187, 101, 0.28) 12px
+  );
+  height: 3px;
+}
+
+.paper-theme .film-sprockets {
+  background-image: repeating-linear-gradient(
+    to right,
+    transparent 0px,
+    transparent 6px,
+    rgba(16, 16, 16, 0.22) 6px,
+    rgba(16, 16, 16, 0.22) 12px
+  );
+}
+
+/* Signature Filmy Kaptains landing-page components */
+.fk-eyebrow {
+  display: inline-block;
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-cinema-gold);
+}
+
+.fk-divider {
+  width: 40px;
+  height: 2px;
+  background-color: var(--color-cinema-gold);
+  border-radius: 2px;
+}
+
+.fk-btn-primary {
+  background-color: var(--color-cinema-gold);
+  color: var(--color-cinema-black);
+  border: 2px solid var(--color-cinema-gold);
+  border-radius: 10px;
+  box-shadow: 5px 5px 0px rgba(232, 187, 101, 0.4);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  transition: transform 250ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 250ms ease,
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.fk-btn-primary:hover:not(:disabled) {
+  background-color: transparent;
+  color: var(--color-cinema-gold);
+  box-shadow: 5px 5px 0px var(--color-cinema-gold);
+  transform: translateY(-2px);
+}
+
+.fk-btn-primary:active:not(:disabled) {
+  background-color: var(--color-cinema-gold);
+  color: var(--color-cinema-black);
+  box-shadow: none;
+  transform: translateY(3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
